@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Launchpad: a small website for big beginnings. An interactive deployment demo.">
+  <meta name="theme-color" content="#101512">
+  <title>Launchpad — Start something good.</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-shell">
+    <header>
+      <a class="brand" href="#" aria-label="Launchpad home"><span class="brand-symbol" aria-hidden="true">✳</span> launchpad</a>
+      <nav aria-label="Main navigation"><a href="#playground">The playground</a><span class="version">Release 1.0.0</span></nav>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A SMALL WEBSITE. A FRESH START.</p>
+          <h1 id="hero-title">Start<br>something<br><em>good.</em></h1>
+          <p class="intro">Every great idea starts somewhere. This one starts with a little curiosity, a clean canvas, and you.</p>
+          <a class="primary-button" href="#playground">Make it yours</a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-caption">ROOM TO EXPLORE</div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+          <div class="planet"><span>hello,<br>world.</span></div>
+          <div class="satellite satellite-one"></div><div class="satellite satellite-two"></div>
+          <div class="art-footnote">A little spark goes a long way.</div>
+        </div>
+      </section>
+      <section id="playground" class="playground" aria-labelledby="playground-title">
+        <div class="playground-heading"><p class="eyebrow">YOUR FIRST SMALL EXPERIMENT</p><h2 id="playground-title">Same idea.<br>A different feeling.</h2></div>
+        <div class="playground-controls">
+          <p>A fresh perspective can be as simple as a new color. Pick a palette and give this page your own personality.</p>
+          <div class="palettes" role="group" aria-label="Choose a color palette">
+            <button class="palette" data-palette="citrus" aria-pressed="true"><span class="swatch citrus"></span>Citrus</button>
+            <button class="palette" data-palette="lilac" aria-pressed="false"><span class="swatch lilac"></span>Lilac</button>
+            <button class="palette" data-palette="sky" aria-pressed="false"><span class="swatch sky"></span>Sky</button>
+          </div>
+          <p class="palette-status" role="status">Looking fresh in Citrus.</p>
+        </div>
+      </section>
+    </main>
+    <footer><a class="brand footer-brand" href="#">✳ launchpad</a><p>Built to begin. Ready to grow.</p><span>Demo website · v1.0.0</span></footer>
+  </div>
+</body>
+</html>
