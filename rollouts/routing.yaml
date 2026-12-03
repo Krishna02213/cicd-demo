@@ -1,0 +1,93 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: rollout-gateway
+  namespace: default
+spec:
+  selector:
+    istio: rollout-gateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts: ["*"]
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: canary-versions
+  namespace: rollout-demo
+spec:
+  host: canary.rollout-demo.svc.cluster.local
+  subsets:
+    - name: v1
+      labels: {version: v1}
+    - name: v2
+      labels: {version: v2}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: canary-routing
+  namespace: rollout-demo
+spec:
+  hosts: ["*"]
+  gateways: [default/rollout-gateway]
+  http:
+    - match:
+        - uri: {prefix: /canary/}
+        - uri: {exact: /canary}
+      rewrite: {uri: /}
+      route:
+        - destination:
+            host: canary.rollout-demo.svc.cluster.local
+            subset: v1
+            port: {number: 80}
+          weight: 90
+        - destination:
+            host: canary.rollout-demo.svc.cluster.local
+            subset: v2
+            port: {number: 80}
+          weight: 10
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: bluegreen-routing
+  namespace: rollout-demo
+spec:
+  hosts: ["*"]
+  gateways: [default/rollout-gateway]
+  http:
+    - match:
+        - uri: {prefix: /bluegreen-preview/}
+        - uri: {exact: /bluegreen-preview}
+      rewrite: {uri: /}
+      route:
+        - destination:
+            host: bluegreen-preview.rollout-demo.svc.cluster.local
+            port: {number: 80}
+    - match:
+        - uri: {prefix: /bluegreen/}
+        - uri: {exact: /bluegreen}
+      rewrite: {uri: /}
+      route:
+        - destination:
+            host: bluegreen-active.rollout-demo.svc.cluster.local
+            port: {number: 80}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: rollout-health
+  namespace: default
+spec:
+  hosts: ["*"]
+  gateways: [rollout-gateway]
+  http:
+    - match:
+        - uri: {exact: /healthz}
+      directResponse:
+        status: 200
+        body: {string: "ok\n"}

@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cicd-demo-ingress
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    external-dns.kubernetes.io/hostname: krishnasenportfolio.win
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /canary
+            pathType: Prefix
+            backend:
+              service:
+                name: rollout-gateway
+                port:
+                  number: 80
+          - path: /bluegreen-preview
+            pathType: Prefix
+            backend:
+              service:
+                name: rollout-gateway
+                port:
+                  number: 80
+          - path: /bluegreen
+            pathType: Prefix
+            backend:
+              service:
+                name: rollout-gateway
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cicd-demo-service
+                port:
+                  number: 80

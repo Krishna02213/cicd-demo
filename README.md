@@ -15,11 +15,17 @@ Open http://localhost:8080. The health endpoint is `/healthz`.
 
 - AWS region: `ap-south-1` (Mumbai)
 - ECR repository: `cicd-demo`
-- Planned pipeline: GitHub Actions → Docker build → ECR push → EKS deployment
+- Pipeline: GitHub Actions → Docker build → ECR push → EKS deployment
 - Container and Kubernetes service target port: `8080`
 
-The CI/CD workflow and EKS deployment will be configured in the next steps. No AWS credentials belong in this repository.
+The CI/CD workflow builds images, pushes them to ECR, and updates the running EKS deployment. The cluster also has tested [canary and blue-green demonstrations](rollouts/README.md), with repeatable promotion and rollback commands. No AWS credentials belong in this repository.
+
+## Pipeline diagram and website access
+
+Open [docs/pipeline-diagram.html](docs/pipeline-diagram.html) locally in a browser for a simple visual overview, with expandable file explanations.
+
+`ingress.yaml` routes the website and rollout demo paths through the existing AWS load balancer. `iam_policy.json` provides the AWS permissions used by the Load Balancer Controller. `external-dns-values.yaml` configures ExternalDNS to update the Cloudflare domain from the ingress address; its API token is supplied through a Kubernetes secret and is not stored here. The domain currently uses DNS-only mode; HTTPS setup is pending.
 
 ## Try a new release
 
-Edit the headline in `index.html`, update the release labels, commit, and push. After the pipeline is configured, the changed page will help verify that a new deployment reached the cluster.
+Edit the headline in `index.html`, update the release labels, commit, and push to `main`. GitHub Actions builds and deploys the new image; the changed page helps verify that the deployment reached the cluster.

@@ -1,0 +1,140 @@
+{
+  "checkedAtUTC": "2026-12-03T05:37:07.487610+00:00",
+  "results": [
+    {
+      "route": "canary",
+      "requests": 300,
+      "counts": {
+        "v1": 300
+      },
+      "v2Percent": 0.0,
+      "stage": "Canary baseline",
+      "expectedV2Percent": 0,
+      "passed": true
+    },
+    {
+      "route": "canary",
+      "requests": 300,
+      "counts": {
+        "v1": 269,
+        "v2": 31
+      },
+      "v2Percent": 10.33,
+      "stage": "Canary 10%",
+      "expectedV2Percent": 10,
+      "passed": true
+    },
+    {
+      "route": "canary",
+      "requests": 300,
+      "counts": {
+        "v2": 164,
+        "v1": 136
+      },
+      "v2Percent": 54.67,
+      "stage": "Canary 50%",
+      "expectedV2Percent": 50,
+      "passed": true
+    },
+    {
+      "route": "canary",
+      "requests": 300,
+      "counts": {
+        "v2": 300
+      },
+      "v2Percent": 100.0,
+      "stage": "Canary promotion",
+      "expectedV2Percent": 100,
+      "passed": true
+    },
+    {
+      "route": "canary",
+      "requests": 300,
+      "counts": {
+        "v1": 300
+      },
+      "v2Percent": 0.0,
+      "stage": "Canary rollback",
+      "expectedV2Percent": 0,
+      "passed": true
+    },
+    {
+      "route": "canary",
+      "requests": 300,
+      "counts": {
+        "v1": 275,
+        "v2": 25
+      },
+      "v2Percent": 8.33,
+      "stage": "Canary final demo",
+      "expectedV2Percent": 10,
+      "passed": true
+    },
+    {
+      "route": "bluegreen",
+      "requests": 100,
+      "counts": {
+        "v1": 100
+      },
+      "v2Percent": 0.0,
+      "stage": "Blue-green baseline",
+      "expectedV2Percent": 0,
+      "passed": true
+    },
+    {
+      "route": "bluegreen-preview",
+      "requests": 100,
+      "counts": {
+        "v2": 100
+      },
+      "v2Percent": 100.0,
+      "stage": "Green preview before promotion",
+      "expectedV2Percent": 100,
+      "passed": true
+    },
+    {
+      "route": "bluegreen",
+      "requests": 100,
+      "counts": {
+        "v2": 100
+      },
+      "v2Percent": 100.0,
+      "stage": "Blue-green promotion",
+      "expectedV2Percent": 100,
+      "passed": true
+    },
+    {
+      "route": "bluegreen-preview",
+      "requests": 100,
+      "counts": {
+        "v1": 100
+      },
+      "v2Percent": 0.0,
+      "stage": "Blue standby after promotion",
+      "expectedV2Percent": 0,
+      "passed": true
+    },
+    {
+      "route": "bluegreen",
+      "requests": 100,
+      "counts": {
+        "v1": 100
+      },
+      "v2Percent": 0.0,
+      "stage": "Blue-green rollback",
+      "expectedV2Percent": 0,
+      "passed": true
+    },
+    {
+      "route": "bluegreen",
+      "requests": 100,
+      "counts": {
+        "v2": 100
+      },
+      "v2Percent": 100.0,
+      "stage": "Blue-green final demo",
+      "expectedV2Percent": 100,
+      "passed": true
+    }
+  ]
+}

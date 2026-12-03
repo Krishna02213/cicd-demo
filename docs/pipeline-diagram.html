@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our CI/CD journey — cicd-demo</title>
+<style>
+:root{color-scheme:light;--ink:#172b3c;--muted:#526777;--line:#dbe5e9;--green:#087c60;--blue:#2864b4;--paper:#fff;--bg:#f3f7f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1160px;margin:auto;padding:40px 32px 28px}header{display:flex;justify-content:space-between;align-items:start;gap:24px;margin-bottom:28px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--green);font-weight:700}h1{font-size:34px;letter-spacing:-1.2px;margin:6px 0}p{margin:0;color:var(--muted)}.tag{font-size:12px;padding:7px 12px;background:#e3eeeb;color:#185e4e;border-radius:30px;white-space:nowrap;margin-top:10px}section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px}.heading{display:flex;gap:12px;align-items:center;margin-bottom:20px}.number{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--ink);color:white;font-size:13px;flex:none}h2{font-size:18px;margin:0}h3{font-size:16px;margin:0 0 7px}.caption{font-size:13px;color:var(--muted);margin-top:3px}.flow{display:grid;grid-template-columns:1fr 25px 1fr 25px 1fr 25px 1fr 25px 1fr;align-items:center;gap:7px}.node{background:#f7fafb;border:1px solid var(--line);border-radius:11px;padding:17px 10px;text-align:center;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:4px}.node strong{font-size:15px}.node span{color:var(--muted);font-size:12px}.node.finish{background:#edf8f3;border-color:#bce2d1}.arrow{text-align:center;color:#78909e;font-size:23px}.under{font-size:13px;margin-top:16px;color:var(--muted)}.under b{color:var(--green);font-weight:600}.traffic{grid-template-columns:1fr 25px 1fr 25px 1fr}.traffic .node{min-height:91px}.dns{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;color:var(--muted)}.dns b{font-weight:600;color:var(--ink)}.dns-label{padding:4px 9px;border-radius:6px;background:#edf2f8;color:#285b8c}.sync{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:14px;margin-top:16px;font-size:13px;color:var(--muted)}.practices{display:grid;grid-template-columns:1fr 1fr;gap:28px}.practice+.practice{border-left:1px solid var(--line);padding-left:28px}.split{display:flex;height:38px;overflow:hidden;border-radius:8px;margin:14px 0 9px}.v1{background:#e6effc;color:#23599d}.v2{background:#d9f2e7;color:#116348}.split span{display:flex;justify-content:center;align-items:center;font-weight:600;font-size:12px}.releases{display:flex;gap:10px;margin:14px 0 9px}.release{border-radius:8px;flex:1;padding:9px;text-align:center;font-size:13px}.release b{display:block}.small{font-size:13px;color:var(--muted)}.path{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted)}.states{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}summary{cursor:pointer;font-size:13px;font-weight:600;width:fit-content;padding:4px 0}summary:hover{color:var(--green)}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}td{padding:9px 8px;border-bottom:1px solid #edf1f3;vertical-align:top}td:first-child{width:38%;font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}footer{display:flex;gap:15px;justify-content:space-between;font-size:12px;color:var(--muted);padding:3px 4px}a{color:var(--green);text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid #7db7f1;outline-offset:4px}.key{color:var(--green);font-weight:600}
+@media(min-width:1400px){main{padding-top:55px}}@media(max-width:760px){main{padding:22px 16px}header{display:block}h1{font-size:28px}.tag{display:inline-block}section{padding:18px}.flow{grid-template-columns:1fr;gap:6px}.node{min-height:75px}.arrow{transform:rotate(90deg);height:24px;line-height:24px}.traffic{grid-template-columns:1fr}.practices{grid-template-columns:1fr;gap:22px}.practice+.practice{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:20px}footer{flex-direction:column;gap:7px}td:first-child{width:46%}}@media print{body{background:white}main{padding:10px}section{break-inside:avoid}details{display:none}header{margin-bottom:14px}section{margin-bottom:10px;padding:16px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+ <header><div><div class="eyebrow">cicd-demo · Learning map</div><h1>From code to a running website</h1><p>Our pipeline, website traffic, and release practice — in three simple flows.</p></div><span class="tag">AWS Mumbai · EKS</span></header>
+
+ <section aria-labelledby="pipeline-title">
+  <div class="heading"><span class="number">1</span><div><h2 id="pipeline-title">Build & deploy automatically</h2><div class="caption">Every push to the main branch starts this flow.</div></div></div>
+  <div class="flow" aria-label="Website code goes to GitHub, triggers GitHub Actions, is built and pushed to ECR, then deployed to EKS.">
+   <div class="node"><strong>Website code</strong><span>Edit in VS Code</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node"><strong>GitHub</strong><span>Commit & push code</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node"><strong>GitHub Actions</strong><span>Build a Docker image</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node"><strong>Amazon ECR</strong><span>Store the new image</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node finish"><strong>Amazon EKS</strong><span>Run the image in 2 pods</span></div>
+  </div>
+  <p class="under">Actions pushes the image to ECR, then tells EKS to use it. <b>A rolling update replaces the old pods gradually.</b></p>
+  <details><summary>Files & permissions behind this flow</summary><table aria-label="Pipeline files"><tbody>
+   <tr><td>index.html · styles.css · app.js</td><td>The website’s content, appearance, and interactions.</td></tr>
+   <tr><td>Dockerfile · nginx.conf</td><td>Package the website with Nginx and serve it on port 8080.</td></tr>
+   <tr><td>.github/workflows/ci.yml</td><td>Automates building, pushing to ECR, updating EKS, and waiting for the rollout.</td></tr>
+   <tr><td>GitHub repository secrets</td><td>AWS access credentials let Actions authenticate. Secret values stay out of the code.</td></tr>
+  </tbody></table></details>
+ </section>
+
+ <section aria-labelledby="access-title">
+  <div class="heading"><span class="number">2</span><div><h2 id="access-title">How visitors reach the website</h2><div class="caption">The domain helps the browser find our AWS load balancer.</div></div></div>
+  <div class="dns"><span class="dns-label">DNS lookup</span><b>krishnasenportfolio.win</b><span>→ Cloudflare DNS → load balancer address</span></div>
+  <div class="flow traffic" aria-label="The browser sends a web request to the AWS load balancer, which routes it to the website pods through Kubernetes service routing.">
+   <div class="node"><strong>Visitor’s browser</strong><span>Requests the website</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node"><strong>AWS load balancer</strong><span>Ingress chooses the route</span></div><div class="arrow" aria-hidden="true">→</div>
+   <div class="node finish"><strong>Website pods in EKS</strong><span>Service selects the pods → page returned</span></div>
+  </div>
+  <div class="sync"><span>Ingress address</span><span aria-hidden="true">→</span><b>ExternalDNS</b><span aria-hidden="true">→</span><span>Updates the Cloudflare DNS record automatically</span></div>
+  <details><summary>Files & components behind website access</summary><table aria-label="Website access files"><tbody>
+   <tr><td>ingress.yaml</td><td>Maps website and demo paths to Kubernetes services; declares the domain for ExternalDNS.</td></tr>
+   <tr><td>AWS Load Balancer Controller</td><td>Reads the ingress and creates/configures the AWS load balancer.</td></tr>
+   <tr><td>iam_policy.json · controller service account</td><td>Give that controller permission to manage AWS load balancing resources.</td></tr>
+   <tr><td>external-dns-values.yaml</td><td>Configures ExternalDNS to watch ingress and update our domain in Cloudflare.</td></tr>
+   <tr><td>Cloudflare token secret</td><td>Allows ExternalDNS to edit DNS for this domain.</td></tr>
+  </tbody></table><p class="small" style="margin-top:10px">Our record uses DNS-only mode. HTTP reaches the AWS load balancer directly; HTTPS setup was left for later.</p></details>
+ </section>
+
+ <section aria-labelledby="release-title">
+  <div class="heading"><span class="number">3</span><div><h2 id="release-title">Practise two ways to release a new version</h2><div class="caption">Separate demo apps inside the same EKS cluster, using the existing load balancer.</div></div></div>
+  <div class="practices">
+   <div class="practice"><h3>Canary · release gradually</h3><p class="small">Istio splits requests between the old and new versions.</p><div class="split" aria-label="Saved final canary configuration: 90 percent version 1, 10 percent version 2"><span class="v1" style="width:90%">V1 · 90%</span><span class="v2" style="width:10%">10%</span></div><p class="small">Start with 10% on V2 → increase to 50% → 100%.<br>If it fails, send traffic back to V1.</p><div class="path" style="margin-top:9px">/canary/</div></div>
+   <div class="practice"><h3>Blue-green · switch versions</h3><p class="small">Keep both versions running; the service chooses the active one.</p><div class="releases"><div class="release v1"><b>V1 · blue</b>Standby / preview</div><div class="release v2"><b>V2 · green</b>Active · 100%</div></div><p class="small">Preview V2 → switch visitors to V2.<br>If it fails, switch the service back to V1.</p><div class="path" style="margin-top:9px">/bluegreen/ · /bluegreen-preview/</div></div>
+  </div>
+  <p class="states"><span class="key">Tested:</span> traffic split, promotion, and rollback. Saved final state: canary 90/10; green active.<br>The main website still uses automatic rolling updates. These demo switches use manual commands.</p>
+  <details><summary>Files behind rollout practice</summary><table aria-label="Rollout practice files"><tbody>
+   <tr><td>rollouts/image/</td><td>Dockerfile, Nginx configuration, and distinct V1/V2 pages and version responses.</td></tr>
+   <tr><td>rollouts/images.json</td><td>Records the two ECR image tags used by the demos.</td></tr>
+   <tr><td>rollouts/istio.yaml</td><td>Installs Istio’s control plane and the demo gateway.</td></tr>
+   <tr><td>rollouts/namespace.yaml</td><td>Creates the separate rollout-demo namespace with Istio sidecars enabled.</td></tr>
+   <tr><td>rollouts/workloads.yaml</td><td>Defines four deployments: canary V1/V2 and blue-green V1/V2, plus their services.</td></tr>
+   <tr><td>rollouts/routing.yaml</td><td>Defines the gateway, canary version groups and weights, and blue-green routes.</td></tr>
+   <tr><td>rollouts/control.py</td><td>Changes canary percentages, switches blue-green, and samples responses.</td></tr>
+   <tr><td>rollouts/verify.py · test-results.json</td><td>Runs promotion/rollback checks and records the observed request counts.</td></tr>
+   <tr><td>README.md · rollouts/README.md</td><td>Project notes and commands to repeat the practice.</td></tr>
+  </tbody></table></details>
+ </section>
+ <footer><span>Learning snapshot · 3 December 2026 · Expand any “Files” row for details.</span><a href="http://krishnasenportfolio.win" target="_blank" rel="noopener">Open the website ↗</a></footer>
+</main>
+</body>
+</html>

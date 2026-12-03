@@ -1,0 +1,23 @@
+provider:
+  name: cloudflare
+
+sources:
+  - ingress
+
+domainFilters:
+  - krishnasenportfolio.win
+
+policy: upsert-only
+registry: txt
+txtOwnerId: cicd-demo
+txtPrefix: "_externaldns."
+
+extraArgs:
+  - --zone-id-filter=17f5b304d43177294c8e41cd83824af3
+
+env:
+  - name: CF_API_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: cloudflare-api-token
+        key: apiToken

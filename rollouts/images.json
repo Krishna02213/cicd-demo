@@ -1,0 +1,4 @@
+{
+  "v1": "946935221576.dkr.ecr.ap-south-1.amazonaws.com/cicd-demo:rollout-v1-20261203050502",
+  "v2": "946935221576.dkr.ecr.ap-south-1.amazonaws.com/cicd-demo:rollout-v2-20261203050502"
+}
