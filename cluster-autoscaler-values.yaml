@@ -1,0 +1,24 @@
+fullnameOverride: cluster-autoscaler
+cloudProvider: aws
+awsRegion: ap-south-1
+
+autoDiscovery:
+  clusterName: cicd-demo
+
+# Shorter unused-node wait for this small training cluster.
+extraArgs:
+  scale-down-unneeded-time: 2m
+
+rbac:
+  serviceAccount:
+    create: true
+    name: cluster-autoscaler
+    annotations:
+      eks.amazonaws.com/role-arn: arn:aws:iam::946935221576:role/cicd-demo-cluster-autoscaler-role
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 300Mi

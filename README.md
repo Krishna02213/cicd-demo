@@ -28,4 +28,7 @@ Open [docs/pipeline-diagram.html](docs/pipeline-diagram.html) locally in a brows
 
 ## Try a new release
 
+For Metrics Server, HPA, Cluster Autoscaler, load testing, and node capacity details,
+see [the autoscaling lab](docs/autoscaling.md).
+
 Edit the headline in `index.html`, update the release labels, commit, and push to `main`. GitHub Actions builds and deploys the new image; the changed page helps verify that the deployment reached the cluster.

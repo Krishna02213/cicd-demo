@@ -1,0 +1,90 @@
+Autoscaling validation — cicd-demo, ap-south-1
+Event timestamps below are UTC.
+
+Previously observed load test: website CPU reached 74%; HPA increased replicas from 2 to 3.
+Load test stopped and deleted; HPA then reduced replicas from 3 to 2.
+
+Kubernetes event evidence:
+2026-12-03T18:55:39Z default TriggeredScaleUp: pod triggered scale-up: [{eks-demo-workers-60d11c4e-18bb-def6-cbcf-511b8e368227 2->3 (max: 3)}]
+2026-12-03T18:55:39Z kube-system ScaledUpGroup: Scale-up: setting group eks-demo-workers-60d11c4e-18bb-def6-cbcf-511b8e368227 size to 3 instead of 2 (max: 3)
+2026-12-03T18:55:39Z kube-system ScaledUpGroup: Scale-up: group eks-demo-workers-60d11c4e-18bb-def6-cbcf-511b8e368227 size set to 3 instead of 2 (max: 3)
+2026-12-03T19:06:59Z default SuccessfulRescale: New size: 3; reason: cpu resource utilization (percentage of request) above target
+2026-12-03T19:16:43Z default SuccessfulRescale: New size: 2; reason: All metrics below target
+
+Node scale-down test: bluegreen-v1 standby temporarily set to zero; active V2 retained.
+
+$ kubectl get events -A --field-selector reason=ScaleDownEmpty --request-timeout=15s
+NAMESPACE     LAST SEEN   TYPE     REASON           OBJECT                                MESSAGE
+kube-system   42s         Normal   ScaleDownEmpty   configmap/cluster-autoscaler-status   Scale-down: removing empty node "ip-192-168-43-185.ap-south-1.compute.internal"
+kube-system   37s         Normal   ScaleDownEmpty   configmap/cluster-autoscaler-status   Scale-down: empty node ip-192-168-43-185.ap-south-1.compute.internal removed
+
+$ aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names eks-demo-workers-60d11c4e-18bb-def6-cbcf-511b8e368227 --region ap-south-1 --query AutoScalingGroups[0].{Min:MinSize,Max:MaxSize,Desired:DesiredCapacity,Instances:Instances[*].{Id:InstanceId,State:LifecycleState}} --output json --no-cli-pager
+{
+    "Min": 2,
+    "Max": 3,
+    "Desired": 2,
+    "Instances": [
+        {
+            "Id": "i-001e9ef3dc5f83257",
+            "State": "InService"
+        },
+        {
+            "Id": "i-0c3f74f4e9a56b324",
+            "State": "InService"
+        },
+        {
+            "Id": "i-0c60fbbea18fd7d66",
+            "State": "Terminating:Wait"
+        }
+    ]
+}
+
+Confirmed node deletion: automatic 3 -> 2 scale-down completed.
+NAME                                            STATUS   ROLES    AGE   VERSION
+ip-192-168-8-31.ap-south-1.compute.internal     Ready    <none>   22h   v1.37.1-eks-9adbfea
+ip-192-168-89-249.ap-south-1.compute.internal   Ready    <none>   22h   v1.37.1-eks-9adbfea
+
+Final state: V1 standby restored to one replica; restoration triggered automatic 2 -> 3 node scale-up.
+All demos retained. Website HPA remains at two replicas. Three nodes are needed with all demos running.
+
+$ kubectl get nodes --request-timeout=15s
+NAME                                            STATUS   ROLES    AGE   VERSION
+ip-192-168-56-141.ap-south-1.compute.internal   Ready    <none>   52s   v1.37.1-eks-9adbfea
+ip-192-168-8-31.ap-south-1.compute.internal     Ready    <none>   22h   v1.37.1-eks-9adbfea
+ip-192-168-89-249.ap-south-1.compute.internal   Ready    <none>   22h   v1.37.1-eks-9adbfea
+
+$ kubectl get deployments -A --request-timeout=15s
+NAMESPACE          NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+default            cicd-demo                          2/2     2            2           22h
+default            rollout-gateway                    1/1     1            1           14h
+external-dns       external-dns                       1/1     1            1           20h
+external-secrets   external-secrets                   1/1     1            1           3h50m
+external-secrets   external-secrets-cert-controller   1/1     1            1           3h50m
+external-secrets   external-secrets-webhook           1/1     1            1           3h50m
+istio-system       istiod                             1/1     1            1           14h
+kube-system        aws-load-balancer-controller       2/2     2            2           21h
+kube-system        cluster-autoscaler                 1/1     1            1           37m
+kube-system        coredns                            2/2     2            2           22h
+kube-system        metrics-server                     2/2     2            2           22h
+rollout-demo       bluegreen-v1                       1/1     1            1           13h
+rollout-demo       bluegreen-v2                       1/1     1            1           13h
+rollout-demo       canary-v1                          1/1     1            1           13h
+rollout-demo       canary-v2                          1/1     1            1           13h
+
+$ kubectl get hpa cicd-demo -n default --request-timeout=15s
+NAME        REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+cicd-demo   Deployment/cicd-demo   cpu: 1%/50%   2         6         2          77m
+
+$ kubectl top nodes --request-timeout=15s
+NAME                                            CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+ip-192-168-56-141.ap-south-1.compute.internal   318m         16%      461Mi           32%         
+ip-192-168-8-31.ap-south-1.compute.internal     74m          3%       1021Mi          71%         
+ip-192-168-89-249.ap-south-1.compute.internal   64m          3%       973Mi           67%         
+
+$ kubectl get externalsecret website-secret -n default --request-timeout=15s
+NAME             STORETYPE            STORE                REFRESH INTERVAL   STATUS         READY   LAST SYNC
+website-secret   ClusterSecretStore   aws-secretsmanager   1m                 SecretSynced   True    50s
+
+$ kubectl get events -n rollout-demo --field-selector reason=TriggeredScaleUp --request-timeout=15s
+LAST SEEN   TYPE     REASON             OBJECT                              MESSAGE
+78s         Normal   TriggeredScaleUp   pod/bluegreen-v1-85bc489f74-xw9mz   pod triggered scale-up: [{eks-demo-workers-60d11c4e-18bb-def6-cbcf-511b8e368227 2->3 (max: 3)}]
