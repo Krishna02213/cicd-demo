@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 env:
   AWS_REGION: ap-south-1
@@ -21,12 +22,15 @@ jobs:
       - name: Download code
         uses: actions/checkout@v7
 
-      - name: Configure AWS credentials
+      - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::946935221576:role/cicd-demo-github-actions-role
+          role-session-name: github-cicd-demo
           aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify assumed AWS identity
+        run: aws sts get-caller-identity
 
       - name: Sign Docker into ECR
         run: |
