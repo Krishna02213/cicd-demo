@@ -8,13 +8,13 @@ temporary AWS credentials. It no longer reads `AWS_ACCESS_KEY_ID` or
 ## Files
 
 - `.github/workflows/ci.yml`: requests `id-token: write`, assumes the role, logs
-  its AWS identity, pushes the image to ECR, and updates the website Deployment.
+  its AWS identity, pushes the image to ECR, and upgrades the website Helm release.
 - `github-oidc-trust-policy.json`: trusts GitHub's OIDC provider with audience
   `sts.amazonaws.com` and the repository's immutable subject restricted to `main`.
 - `github-actions-permissions.json`: ECR push access restricted to `cicd-demo`,
   registry authentication, and `eks:DescribeCluster` for the target cluster.
 - `github-actions-rbac.yaml`: a Role and RoleBinding restricting Kubernetes
-  access to the `default/cicd-demo` Deployment.
+  access to the chart resources and Helm release storage in `default`.
 
 These configuration files contain identifiers and policies, not credentials.
 
@@ -30,9 +30,14 @@ repo:Krishna02213@204240557/cicd-demo@1481222649:ref:refs/heads/main
 The role's inline policy is named `cicd-demo-pipeline-permissions`. The EKS
 cluster uses `API_AND_CONFIG_MAP` authentication. A STANDARD access entry maps
 the role to Kubernetes group `github-actions-deployers`; the saved RBAC binds
-that group to the website Deployment. No cluster-admin access is required.
+that group to the namespaced Helm deployment permissions. No cluster-admin access is required.
 
-The pipeline still uses the existing rolling-update deployment method.
+Helm manages the application resources; the Deployment still uses rolling updates.
+Existing-resource writes are restricted by resource name. CREATE permissions are
+limited to the chart resource types in `default`, but cannot be name-restricted
+by Kubernetes RBAC. Helm also needs access to Secrets in that namespace for its
+dynamically named release records; this includes other Secrets in `default`.
+The role cannot manage RBAC, ClusterSecretStores, or resources in other namespaces.
 External Secrets Operator and its separate IAM role continue supplying
 runtime application secrets; they are independent of GitHub OIDC.
 

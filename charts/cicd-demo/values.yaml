@@ -1,0 +1,70 @@
+image:
+  repository: 946935221576.dkr.ecr.ap-south-1.amazonaws.com/cicd-demo
+  tag: "a7fae81bf4bda5eac971959d16c01980a93c7be9-47411589027-1"
+  pullPolicy: IfNotPresent
+
+containerPort: 8080
+
+service:
+  type: ClusterIP
+  port: 80
+
+replicaCount: 2
+
+rollingUpdate:
+  maxSurge: 0
+  maxUnavailable: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 32Mi
+  limits:
+    cpu: 500m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 50
+  scaleDown:
+    stabilizationWindowSeconds: 60
+    policies:
+      - type: Pods
+        value: 1
+        periodSeconds: 60
+
+externalSecret:
+  name: website-secret
+  refreshInterval: 1m
+  storeName: aws-secretsmanager
+  remoteKey: cicd-demo/website
+  property: DEMO_API_KEY
+  secretKey: DEMO_API_KEY
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    external-dns.kubernetes.io/hostname: krishnasenportfolio.win
+  paths:
+    - path: /canary
+      pathType: Prefix
+      serviceName: rollout-gateway
+      servicePort: 80
+    - path: /bluegreen-preview
+      pathType: Prefix
+      serviceName: rollout-gateway
+      servicePort: 80
+    - path: /bluegreen
+      pathType: Prefix
+      serviceName: rollout-gateway
+      servicePort: 80
+    - path: /
+      pathType: Prefix
+      serviceName: cicd-demo-service
+      servicePort: 80

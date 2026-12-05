@@ -26,15 +26,12 @@ before node scale-up, and all remaining workloads must fit before node removal.
 
 ## Apply the website settings
 
-Run from the repository root after the website deployment exists:
-
-```sh
-kubectl patch deployment cicd-demo -n default --type=strategic --patch-file website-resources-patch.yaml
-kubectl apply -f website-hpa.yaml
-```
-
-The existing GitHub Actions workflow uses `kubectl set image`, which retains these
-resource requests, limits, secret references, and rollout settings.
+Website requests, limits, and HPA settings are now managed in
+`charts/cicd-demo/values.yaml`. GitHub Actions applies them on each Helm upgrade.
+Change those values and push to `main` to deploy them with the next image.
+For a chart-only update that preserves the running image, follow
+[the Helm deployment guide](helm.md#update-chart-settings-without-changing-the-image).
+Do not apply the former standalone HPA manifest or Deployment patches.
 
 ## Configure the node group and autoscaler
 

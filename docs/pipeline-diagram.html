@@ -42,7 +42,7 @@
   </div>
   <div class="sync"><span>Ingress address</span><span aria-hidden="true">→</span><b>ExternalDNS</b><span aria-hidden="true">→</span><span>Updates the Cloudflare DNS record automatically</span></div>
   <details><summary>Files & components behind website access</summary><table aria-label="Website access files"><tbody>
-   <tr><td>ingress.yaml</td><td>Maps website and demo paths to Kubernetes services; declares the domain for ExternalDNS.</td></tr>
+   <tr><td>charts/cicd-demo/templates/ingress.yaml</td><td>Maps website and demo paths to Kubernetes services; declares the domain for ExternalDNS.</td></tr>
    <tr><td>AWS Load Balancer Controller</td><td>Reads the ingress and creates/configures the AWS load balancer.</td></tr>
    <tr><td>iam_policy.json · controller service account</td><td>Give that controller permission to manage AWS load balancing resources.</td></tr>
    <tr><td>external-dns-values.yaml</td><td>Configures ExternalDNS to watch ingress and update our domain in Cloudflare.</td></tr>

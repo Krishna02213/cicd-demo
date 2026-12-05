@@ -74,7 +74,7 @@ This changes demo routes while testing. It checks response versions and HTTP suc
 | `routing.yaml` | Istio Gateway, version subsets, weighted canary route, and blue-green routes. |
 | `control.py` | Commands to adjust traffic, switch active versions, and measure responses. |
 | `verify.py`, `test-results.json` | Repeatable experiment and recorded results. |
-| `../ingress.yaml` | Existing ALB ingress with the additional demo paths and domain annotation. |
+| `../charts/cicd-demo/templates/ingress.yaml` | Existing ALB ingress with the additional demo paths and domain annotation. |
 
 ## Reapply the existing demo configuration
 
@@ -85,7 +85,7 @@ istioctl install -f rollouts/istio.yaml -y
 kubectl apply -f rollouts/namespace.yaml
 kubectl apply -f rollouts/workloads.yaml
 kubectl apply -f rollouts/routing.yaml
-kubectl apply -f ingress.yaml
+# Ingress routes are managed by the cicd-demo Helm release; see docs/helm.md.
 ```
 
 The saved manifests restore the final demonstration state. `verify.py` tests baseline, promotion, and rollback before restoring that state too.

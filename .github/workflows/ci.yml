@@ -1,4 +1,4 @@
-name: Build, push to ECR, and deploy to EKS
+name: Build, push to ECR, and deploy to EKS with Helm
 
 on:
   push:
@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
   id-token: write
+
+concurrency:
+  group: cicd-demo-production
+  cancel-in-progress: false
 
 env:
   AWS_REGION: ap-south-1
@@ -21,6 +25,16 @@ jobs:
     steps:
       - name: Download code
         uses: actions/checkout@v7
+
+      - name: Install Helm
+        uses: azure/setup-helm@v5.1.0
+        with:
+          version: v4.3.2
+
+      - name: Validate Helm chart
+        run: |
+          helm lint ./charts/cicd-demo
+          helm template cicd-demo ./charts/cicd-demo --namespace default > /dev/null
 
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v6.3.2
@@ -55,15 +69,27 @@ jobs:
             --name cicd-demo \
             --region "$AWS_REGION"
 
-      - name: Deploy new image
+      - name: Deploy with Helm
         run: |
           IMAGE_TAG="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          IMAGE_URI="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
-          kubectl set image deployment/cicd-demo \
-            cicd-demo="$IMAGE_URI" \
-            --namespace default
+          helm upgrade --install cicd-demo ./charts/cicd-demo \
+            --namespace default \
+            --set-string image.repository="$ECR_REGISTRY/$ECR_REPOSITORY" \
+            --set-string image.tag="$IMAGE_TAG" \
+            --server-side=false \
+            --wait=legacy \
+            --rollback-on-failure \
+            --timeout 300s \
+            --history-max 10
 
+      - name: Verify deployment and secret sync
+        run: |
           kubectl rollout status deployment/cicd-demo \
             --namespace default \
             --timeout=300s
+          kubectl wait externalsecret/website-secret \
+            --namespace default \
+            --for=condition=Ready \
+            --timeout=120s
+          helm status cicd-demo --namespace default
